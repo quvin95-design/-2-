@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대한방사선사협회 울산광역시회 보수교육 만족도 조사</title>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard / Inter 웹폰트 로드 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              600: '#243b53',
+              700: '#102a43',
+              800: '#0a192f',
+              900: '#061121',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-navy-900">
+
+  <!-- 상단 고정 진행률 바(Progress Bar) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-navy-700 text-white font-bold text-xs">KR</span>
+          <span class="font-semibold text-navy-800 truncate">울산광역시회 보수교육 만족도 조사</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="progressCount" class="text-slate-500">0 / 10 문항 완료</span>
+          <span id="progressPercent" class="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">0%</span>
+        </div>
+      </div>
+      <!-- 진행률 트랙 -->
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-navy-700 to-blue-600 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- 상단 알림 / 검증 메시지 박스 (alert() 대체용) -->
+    <div id="toastBanner" role="alert" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-rose-600 text-white px-4 py-3.5 rounded-2xl shadow-xl flex items-start gap-3 transition-all duration-300">
+      <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+      </svg>
+      <div class="text-sm leading-snug flex-1" id="toastMessage">필수 응답 문항을 모두 선택해 주세요.</div>
+      <button type="button" onclick="hideToast()" class="text-white/80 hover:text-white text-xs font-semibold px-1.5 py-0.5 rounded">닫기</button>
+    </div>
+
+    <!-- 설문 폼 뷰 -->
+    <div id="surveyView">
+      <!-- 헤더 배너 카드 -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden mb-6">
+        <div class="bg-gradient-to-r from-navy-800 via-navy-700 to-blue-800 px-6 py-7 sm:px-8 sm:py-8 text-white">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs font-medium mb-3">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+            대한방사선사협회 울산광역시회 공식 설문
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">
+            대한방사선사협회 울산광역시회<br class="sm:hidden" /> 보수교육 만족도 조사
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-blue-100/90 leading-relaxed">
+            안녕하십니까. 본 설문은 회원 여러분의 소중한 의견을 수렴하여 향후 보수교육의 질적 향상과 실무 중심 프로그램 개발을 위한 기초 자료로 활용됩니다.
+          </p>
+        </div>
+
+        <div class="px-6 py-4 sm:px-8 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-2 text-xs sm:text-sm text-slate-600">
+            <svg class="w-4 h-4 text-blue-700 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            <span>모든 응답은 <strong>완전 익명</strong>으로 처리되며, 통계법 및 개인정보보호법에 따라 <strong>순수 통계 분석 목적</strong>으로만 사용됩니다. (<span class="text-rose-600 font-semibold">*</span> 필수 응답)</span>
+          </div>
+          <!-- 테스트용 샘플 데이터 자동 채우기 버튼 -->
+          <button type="button" id="fillSampleBtn" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-navy-700 bg-white hover:bg-blue-50 border border-slate-300 shadow-2xs transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            샘플 응답 자동 채우기
+          </button>
+        </div>
+      </section>
+
+      <!-- 설문 폼 시작 -->
+      <form id="surveyForm" novalidate class="space-y-6">
+
+        <!-- 섹션 1: 기본 특성 문항 (D1~D2) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+          <div class="border-b border-slate-200 pb-4 mb-6">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+              <span>PART 1</span>
+              <span>•</span>
+              <span>응답자 기본 특성</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-800">임상 경력 및 근무 기관 형태</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">집단별 통계 분석을 위한 기본 분류 문항입니다.</p>
+          </div>
+
+          <!-- D1~D2 동적 렌더링 컨테이너 -->
+          <div id="demographicQuestionsContainer" class="space-y-6"></div>
+        </section>
+
+        <!-- 섹션 2: 5점 리커트 척도 문항 (Q1~Q8) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+          <div class="border-b border-slate-200 pb-4 mb-6">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+              <span>PART 2</span>
+              <span>•</span>
+              <span>교육 만족도 평가 (5점 리커트 척도)</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-800">보수교육 영역별 만족도 문항</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              각 문항을 읽고 귀하의 생각과 가장 일치하는 번호를 선택해 주십시오. (1점: 전혀 그렇지 않다 ~ 5점: 매우 그렇다)
+            </p>
+
+            <!-- 척도 범례 가이드 -->
+            <div class="mt-4 grid grid-cols-5 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-center text-[11px] sm:text-xs text-slate-600">
+              <div><span class="font-bold text-navy-700 block">① 1점</span>전혀 그렇지 않다</div>
+              <div><span class="font-bold text-navy-700 block">② 2점</span>그렇지 않다</div>
+              <div><span class="font-bold text-navy-700 block">③ 3점</span>보통이다</div>
+              <div><span class="font-bold text-navy-700 block">④ 4점</span>그렇다</div>
+              <div><span class="font-bold text-navy-700 block">⑤ 5점</span>매우 그렇다</div>
+            </div>
+          </div>
+
+          <!-- Q1~Q8 동적 렌더링 컨테이너 -->
+          <div id="likertQuestionsContainer" class="space-y-6"></div>
+        </section>
+
+        <!-- 섹션 3: 개방형 주관식 문항 (Q9_OPEN) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+          <div class="border-b border-slate-200 pb-4 mb-5">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+              <span>PART 3</span>
+              <span>•</span>
+              <span>기타 의견 (선택 입력)</span>
+            </div>
+            <label for="Q9_OPEN" class="block text-base sm:text-lg font-bold text-navy-800">
+              Q9. 향후 보수교육에서 다루었으면 하는 희망 주제나 개선 건의사항을 자유롭게 적어주십시오.
+              <span class="ml-1.5 inline-block align-middle text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">선택</span>
+            </label>
+          </div>
+
+          <div>
+            <textarea
+              id="Q9_OPEN"
+              name="Q9_OPEN"
+              rows="4"
+              maxlength="1000"
+              placeholder="예: AI 기반 영상진단 최신 동향 강의 개설 희망, 실습형 세션 확대 등 자유롭게 작성해 주세요."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-4 py-3 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
+            ></textarea>
+            <div class="flex justify-between items-center mt-2 text-xs text-slate-400">
+              <span>미입력 시 통계 데이터에는 결측 코드(99)로 자동 처리됩니다.</span>
+              <span id="charCount">0 / 1,000자</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 하단 제출 영역 -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 pb-10">
+          <button
+            type="button"
+            id="resetFormBtn"
+            class="w-full sm:w-auto px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition cursor-pointer"
+          >
+            응답 초기화
+          </button>
+          <button
+            type="submit"
+            class="w-full sm:w-auto flex-1 sm:max-w-xs px-8 py-3.5 rounded-xl bg-navy-700 hover:bg-navy-800 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-navy-700/20 flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <span>설문 응답 제출하기</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 제출 완료 및 통계 코딩 요약 뷰 -->
+    <div id="resultView" class="hidden space-y-6 pb-12">
+      <!-- 완료 배너 -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-800 to-blue-800 px-6 py-8 sm:px-8 text-white text-center">
+          <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-xs mx-auto flex items-center justify-center mb-4">
+            <svg class="w-8 h-8 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">설문 응답이 성공적으로 완료되었습니다</h2>
+          <p class="text-sm sm:text-base text-blue-100 mt-2">
+            대한방사선사협회 울산광역시회 보수교육 발전을 위해 참여해 주셔서 진심으로 감사드립니다.
+          </p>
+        </div>
+
+        <!-- 요약 지표 카드 3종 -->
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+              <span class="text-xs font-medium text-slate-500 block">만족도 평균 (Q1~Q8)</span>
+              <span id="summaryMeanScore" class="text-2xl font-bold text-navy-800 mt-1 block">0.00점</span>
+              <span class="text-[11px] text-slate-400">5.00점 만점 기준</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+              <span class="text-xs font-medium text-slate-500 block">임상 경력 (D1_CAREER)</span>
+              <span id="summaryCareer" class="text-base sm:text-lg font-bold text-blue-700 mt-1.5 block">-</span>
+              <span id="summaryCareerCode" class="text-[11px] text-slate-400">코딩값: -</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-center">
+              <span class="text-xs font-medium text-slate-500 block">근무 기관 (D2_INST)</span>
+              <span id="summaryInst" class="text-base sm:text-lg font-bold text-blue-700 mt-1.5 block">-</span>
+              <span id="summaryInstCode" class="text-[11px] text-slate-400">코딩값: -</span>
+            </div>
+          </div>
+
+          <!-- 통계 분석용 코딩 테이블 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-800">통계 분석용 코딩 데이터 요약 (SPSS / R / Python / Excel 호환)</h3>
+                <p class="text-xs text-slate-500">리커트 척도(1~5), 명목 척도(1~4), 결측치(99) 코딩 기준이 적용되었습니다.</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-navy-700 text-white text-xs font-semibold self-start sm:self-auto">
+                UTF-8 CSV 지원
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="py-2.5 px-3 sm:px-4 font-semibold">변수명</th>
+                    <th class="py-2.5 px-3 sm:px-4 font-semibold">문항 내용</th>
+                    <th class="py-2.5 px-3 sm:px-4 font-semibold">선택 라벨</th>
+                    <th class="py-2.5 px-3 sm:px-4 font-semibold text-center">코딩값</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryTableBody" class="divide-y divide-slate-200 bg-white">
+                  <!-- 동적 행 삽입 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 액션 버튼 영역 -->
+          <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              id="editResponseBtn"
+              class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition cursor-pointer"
+            >
+              ← 응답 수정하기
+            </button>
+
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                id="newSurveyBtn"
+                class="w-full sm:w-auto px-5 py-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-sm transition cursor-pointer"
+              >
+                새 응답 작성
+              </button>
+              <button
+                type="button"
+                id="downloadCsvBtn"
+                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>통계용 CSV 파일 다운로드</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * 설문 문항 및 코딩북 데이터 정의
+     */
+    const LIKERT_OPTIONS = [
+      { value: 1, symbol: '①', label: '전혀 그렇지 않다' },
+      { value: 2, symbol: '②', label: '그렇지 않다' },
+      { value: 3, symbol: '③', label: '보통이다' },
+      { value: 4, symbol: '④', label: '그렇다' },
+      { value: 5, symbol: '⑤', label: '매우 그렇다' },
+    ];
+
+    const LIKERT_QUESTIONS = [
+      { id: 'Q1_OVERALL', num: 'Q1', category: '전반적 만족도', text: '전반적으로 이번 보수교육에 만족한다.' },
+      { id: 'Q2_CONTENT_FIT', num: 'Q2', category: '교육 내용·전문성', text: '강의 주제는 임상 실무 및 최신 의료 환경을 반영하여 적절하게 구성되었다.' },
+      { id: 'Q3_PRACTICAL', num: 'Q3', category: '교육 내용·전문성', text: '교육 내용은 실제 현업(임상 업무)에 적용하는 데 실질적인 도움이 된다.' },
+      { id: 'Q4_LECTURER_EXP', num: 'Q4', category: '강사 역량', text: '강사는 해당 분야에 대한 전문 지식을 갖추고 핵심 내용을 명확히 전달하였다.' },
+      { id: 'Q5_LECTURER_TIME', num: 'Q5', category: '강사 역량', text: '강사는 주어진 강의 시간을 적절히 배분하여 충실하게 진행하였다.' },
+      { id: 'Q6_ADMIN', num: 'Q6', category: '운영 및 환경', text: '사전 안내, 접수 및 출결 관리 등 교육 운영 절차가 원활하였다.' },
+      { id: 'Q7_FACILITY', num: 'Q7', category: '운영 및 환경', text: '강의장 환경(좌석, 음향, 냉난방, 접근성 등)은 교육을 듣기에 쾌적하였다.' },
+      { id: 'Q8_RECOMMEND', num: 'Q8', category: '성과 및 재참여', text: '향후 협회에서 주관하는 보수교육에 다시 참여하거나 동료에게 추천할 의향이 있다.' },
+    ];
+
+    const DEMOGRAPHIC_QUESTIONS = [
+      {
+        id: 'D1_CAREER',
+        num: 'D1',
+        title: '임상 경력',
+        options: [
+          { value: 1, label: '3년 미만' },
+          { value: 2, label: '3~10년 미만' },
+          { value: 3, label: '10~20년 미만' },
+          { value: 4, label: '20년 이상' },
+        ],
+      },
+      {
+        id: 'D2_INST',
+        num: 'D2',
+        title: '근무 기관 형태',
+        options: [
+          { value: 1, label: '상급종합·종합병원' },
+          { value: 2, label: '병원·의원' },
+          { value: 3, label: '검진센터·보건소 등' },
+          { value: 4, label: '기타' },
+        ],
+      },
+    ];
+
+    const REQUIRED_IDS = [
+      ...DEMOGRAPHIC_QUESTIONS.map((q) => q.id),
+      ...LIKERT_QUESTIONS.map((q) => q.id),
+    ];
+
+    let lastSubmittedRecord = null;
+    let toastTimer = null;
+
+    /**
+     * 알림 배너(Toast) 제어
+     */
+    function showToast(message, type = 'error') {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+
+      banner.classList.remove('hidden', 'bg-rose-600', 'bg-navy-800', 'bg-emerald-700');
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-700');
+      } else if (type === 'info') {
+        banner.classList.add('bg-navy-800');
+      } else {
+        banner.classList.add('bg-rose-600');
+      }
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 4500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      banner.classList.add('hidden');
+    }
+
+    /**
+     * 5점 리커트 문항(Q1~Q8) 렌더링
+     */
+    function renderLikertQuestions() {
+      const container = document.getElementById('likertQuestionsContainer');
+      container.innerHTML = LIKERT_QUESTIONS.map((q) => {
+        const optionsHtml = LIKERT_OPTIONS.map((opt) => `
+          <label class="cursor-pointer group">
+            <input
+              type="radio"
+              name="${q.id}"
+              value="${opt.value}"
+              class="peer sr-only"
+              onchange="handleOptionChange('${q.id}')"
+            />
+            <div class="h-full flex flex-col items-center justify-center px-2 py-3 sm:py-3.5 rounded-xl border border-slate-200 bg-white text-slate-700
+                        hover:border-blue-400 hover:bg-blue-50/40
+                        peer-checked:border-navy-700 peer-checked:bg-navy-700 peer-checked:text-white peer-checked:shadow-sm
+                        transition-all duration-150 select-none text-center">
+              <span class="text-sm sm:text-base font-bold leading-none mb-1">${opt.symbol}</span>
+              <span class="text-[11px] sm:text-xs font-medium leading-tight break-keep">${opt.label}</span>
+            </div>
+          </label>
+        `).join('');
+
+        return `
+          <div id="card-${q.id}" class="question-card rounded-2xl border border-slate-200/90 bg-slate-50/40 p-4 sm:p-5 transition-all duration-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md">
+                ${q.num} · ${q.category}
+              </span>
+              <span id="err-${q.id}" class="hidden text-xs font-semibold text-rose-600 flex items-center gap-1">
+                <span>⚠ 필수 선택 항목입니다</span>
+              </span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-snug mb-3.5">
+              ${q.text} <span class="text-rose-600">*</span>
+            </p>
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 기본 특성 문항(D1~D2) 렌더링
+     */
+    function renderDemographicQuestions() {
+      const container = document.getElementById('demographicQuestionsContainer');
+      container.innerHTML = DEMOGRAPHIC_QUESTIONS.map((q) => {
+        const optionsHtml = q.options.map((opt) => `
+          <label class="cursor-pointer">
+            <input
+              type="radio"
+              name="${q.id}"
+              value="${opt.value}"
+              class="peer sr-only"
+              onchange="handleOptionChange('${q.id}')"
+            />
+            <div class="flex items-center justify-between px-4 py-3.5 rounded-xl border border-slate-200 bg-white text-slate-700
+                        hover:border-blue-400 hover:bg-blue-50/40
+                        peer-checked:border-navy-700 peer-checked:bg-navy-700 peer-checked:text-white peer-checked:shadow-sm
+                        transition-all duration-150 select-none">
+              <span class="text-sm font-medium">${opt.label}</span>
+              <span class="text-xs font-bold opacity-75 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 peer-checked:bg-white/20">코드 ${opt.value}</span>
+            </div>
+          </label>
+        `).join('');
+
+        return `
+          <div id="card-${q.id}" class="question-card rounded-2xl border border-slate-200/90 bg-slate-50/40 p-4 sm:p-5 transition-all duration-200">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <p class="text-sm sm:text-base font-bold text-slate-900">
+                ${q.num}. ${q.title} <span class="text-rose-600">*</span>
+              </p>
+              <span id="err-${q.id}" class="hidden text-xs font-semibold text-rose-600">
+                ⚠ 필수 선택 항목입니다
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 문항 선택 변경 시 강조 해제 및 진행률 업데이트
+     */
+    function handleOptionChange(questionId) {
+      clearQuestionError(questionId);
+      updateProgress();
+    }
+
+    function clearQuestionError(questionId) {
+      const card = document.getElementById(`card-${questionId}`);
+      const err = document.getElementById(`err-${questionId}`);
+      if (card) {
+        card.classList.remove('border-rose-500', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+        card.classList.add('border-slate-200/90', 'bg-slate-50/40');
+      }
+      if (err) {
+        err.classList.add('hidden');
+      }
+    }
+
+    function markQuestionError(questionId) {
+      const card = document.getElementById(`card-${questionId}`);
+      const err = document.getElementById(`err-${questionId}`);
+      if (card) {
+        card.classList.remove('border-slate-200/90', 'bg-slate-50/40');
+        card.classList.add('border-rose-500', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+      }
+      if (err) {
+        err.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * 상단 진행률 바 계산 및 갱신
+     */
+    function updateProgress() {
+      let answeredCount = 0;
+      REQUIRED_IDS.forEach((id) => {
+        const checked = document.querySelector(`input[name="${id}"]:checked`);
+        if (checked) answeredCount++;
+      });
+
+      const total = REQUIRED_IDS.length; // 10개 필수 문항
+      const percent = Math.round((answeredCount / total) * 100);
+
+      document.getElementById('progressCount').textContent = `${answeredCount} / ${total} 문항 완료`;
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    /**
+     * 테스트용 샘플 응답 자동 채우기
+     */
+    function fillSampleResponses() {
+      const sampleLikertValues = [5, 4, 5, 5, 4, 4, 4, 5];
+      LIKERT_QUESTIONS.forEach((q, idx) => {
+        const val = sampleLikertValues[idx];
+        const radio = document.querySelector(`input[name="${q.id}"][value="${val}"]`);
+        if (radio) {
+          radio.checked = true;
+          clearQuestionError(q.id);
+        }
+      });
+
+      const d1Radio = document.querySelector('input[name="D1_CAREER"][value="2"]');
+      if (d1Radio) {
+        d1Radio.checked = true;
+        clearQuestionError('D1_CAREER');
+      }
+
+      const d2Radio = document.querySelector('input[name="D2_INST"][value="1"]');
+      if (d2Radio) {
+        d2Radio.checked = true;
+        clearQuestionError('D2_INST');
+      }
+
+      const openTextarea = document.getElementById('Q9_OPEN');
+      openTextarea.value = '최신 방사선 피폭 저감화 프로토콜과 AI 영상 보조 판독 사례에 대한 심화 강의가 추가되면 좋겠습니다.';
+      updateCharCount();
+      updateProgress();
+      showToast('샘플 응답이 자동으로 입력되었습니다. 하단의 제출 버튼을 눌러 확인해 보세요.', 'info');
+    }
+
+    /**
+     * 주관식 글자 수 카운터
+     */
+    function updateCharCount() {
+      const textarea = document.getElementById('Q9_OPEN');
+      const countEl = document.getElementById('charCount');
+      countEl.textContent = `${textarea.value.length.toLocaleString()} / 1,000자`;
+    }
+
+    /**
+     * 폼 유효성 검증 및 제출 처리
+     */
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      hideToast();
+
+      const missingIds = [];
+      REQUIRED_IDS.forEach((id) => {
+        const checked = document.querySelector(`input[name="${id}"]:checked`);
+        if (!checked) {
+          missingIds.push(id);
+          markQuestionError(id);
+        } else {
+          clearQuestionError(id);
+        }
+      });
+
+      if (missingIds.length > 0) {
+        const firstMissingEl = document.getElementById(`card-${missingIds[0]}`);
+        if (firstMissingEl) {
+          firstMissingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast(`미응답 필수 문항이 ${missingIds.length}개 있습니다. 강조 표시된 문항을 선택해 주세요.`, 'error');
+        return;
+      }
+
+      // 응답 수집 및 코딩 데이터 생성
+      const now = new Date();
+      const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+      const record = {
+        SUBMITTED_AT: timestamp,
+      };
+
+      let likertSum = 0;
+      LIKERT_QUESTIONS.forEach((q) => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        const val = checked ? Number(checked.value) : 99;
+        record[q.id] = val;
+        if (val >= 1 && val <= 5) likertSum += val;
+      });
+
+      DEMOGRAPHIC_QUESTIONS.forEach((q) => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        record[q.id] = checked ? Number(checked.value) : 99;
+      });
+
+      const openText = document.getElementById('Q9_OPEN').value.trim();
+      // 통계 코딩 규칙에 따라 주관식 미입력 시 결측치 99 부여
+      record.Q9_OPEN = openText.length > 0 ? openText : '99';
+      record.MEAN_SATISFACTION = Number((likertSum / LIKERT_QUESTIONS.length).toFixed(2));
+
+      lastSubmittedRecord = record;
+      renderResultView(record);
+    }
+
+    /**
+     * 완료 화면 데이터 요약 및 코딩 테이블 렌더링
+     */
+    function renderResultView(record) {
+      document.getElementById('summaryMeanScore').textContent = `${record.MEAN_SATISFACTION.toFixed(2)}점`;
+
+      const d1Obj = DEMOGRAPHIC_QUESTIONS[0].options.find((o) => o.value === record.D1_CAREER);
+      const d2Obj = DEMOGRAPHIC_QUESTIONS[1].options.find((o) => o.value === record.D2_INST);
+
+      document.getElementById('summaryCareer').textContent = d1Obj ? d1Obj.label : '미응답';
+      document.getElementById('summaryCareerCode').textContent = `코딩값: ${record.D1_CAREER}`;
+
+      document.getElementById('summaryInst').textContent = d2Obj ? d2Obj.label : '미응답';
+      document.getElementById('summaryInstCode').textContent = `코딩값: ${record.D2_INST}`;
+
+      const tbody = document.getElementById('summaryTableBody');
+      const rows = [];
+
+      LIKERT_QUESTIONS.forEach((q) => {
+        const code = record[q.id];
+        const opt = LIKERT_OPTIONS.find((o) => o.value === code);
+        rows.push(`
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3 sm:px-4 font-mono text-xs font-semibold text-navy-700">${q.id}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-700">${q.text}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-600 whitespace-nowrap">${opt ? `${opt.symbol} ${opt.label}` : '결측치'}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-center">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-50 text-blue-800 font-bold text-xs">${code}</span>
+            </td>
+          </tr>
+        `);
+      });
+
+      DEMOGRAPHIC_QUESTIONS.forEach((q) => {
+        const code = record[q.id];
+        const opt = q.options.find((o) => o.value === code);
+        rows.push(`
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3 sm:px-4 font-mono text-xs font-semibold text-navy-700">${q.id}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-700">${q.title}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-slate-600 whitespace-nowrap">${opt ? opt.label : '결측치'}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-center">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs">${code}</span>
+            </td>
+          </tr>
+        `);
+      });
+
+      const isOpenMissing = record.Q9_OPEN === '99';
+      rows.push(`
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 sm:px-4 font-mono text-xs font-semibold text-navy-700">Q9_OPEN</td>
+          <td class="py-2.5 px-3 sm:px-4 text-slate-700">희망 주제 및 개선 건의사항</td>
+          <td class="py-2.5 px-3 sm:px-4 text-slate-600 break-words max-w-xs">${isOpenMissing ? '(미입력 - 결측 처리)' : escapeHtml(record.Q9_OPEN)}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-center">
+            <span class="inline-flex items-center justify-center px-2 h-7 rounded-lg ${isOpenMissing ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'} font-bold text-xs">
+              ${isOpenMissing ? '99' : 'TEXT'}
+            </span>
+          </td>
+        </tr>
+      `);
+
+      tbody.innerHTML = rows.join('');
+
+      document.getElementById('surveyView').classList.add('hidden');
+      document.getElementById('resultView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * 통계 분석용 CSV 다운로드 (UTF-8 BOM 포함으로 엑셀 한글 깨짐 방지)
+     */
+    function downloadCodingCsv() {
+      if (!lastSubmittedRecord) return;
+
+      const headers = [
+        'SUBMITTED_AT',
+        'Q1_OVERALL',
+        'Q2_CONTENT_FIT',
+        'Q3_PRACTICAL',
+        'Q4_LECTURER_EXP',
+        'Q5_LECTURER_TIME',
+        'Q6_ADMIN',
+        'Q7_FACILITY',
+        'Q8_RECOMMEND',
+        'D1_CAREER',
+        'D2_INST',
+        'Q9_OPEN',
+        'MEAN_SATISFACTION',
+      ];
+
+      const escapeCsvField = (val) => {
+        const str = String(val ?? 99);
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const rowValues = headers.map((key) => escapeCsvField(lastSubmittedRecord[key]));
+      const csvContent = '\uFEFF' + headers.join(',') + '\n' + rowValues.join(',') + '\n';
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      link.href = url;
+      link.setAttribute('download', `울산방사선사협회_보수교육_만족도_코딩데이터_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('통계 분석용 CSV 파일이 다운로드되었습니다.', 'success');
+    }
+
+    /**
+     * 초기화 및 화면 전환 핸들러
+     */
+    function resetAll() {
+      document.getElementById('surveyForm').reset();
+      REQUIRED_IDS.forEach((id) => clearQuestionError(id));
+      updateCharCount();
+      updateProgress();
+      hideToast();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLikertQuestions();
+      renderDemographicQuestions();
+      updateProgress();
+
+      document.getElementById('Q9_OPEN').addEventListener('input', updateCharCount);
+      document.getElementById('surveyForm').addEventListener('submit', handleFormSubmit);
+      document.getElementById('fillSampleBtn').addEventListener('click', fillSampleResponses);
+
+      document.getElementById('resetFormBtn').addEventListener('click', () => {
+        resetAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('모든 응답이 초기화되었습니다.', 'info');
+      });
+
+      document.getElementById('editResponseBtn').addEventListener('click', () => {
+        document.getElementById('resultView').classList.add('hidden');
+        document.getElementById('surveyView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('newSurveyBtn').addEventListener('click', () => {
+        resetAll();
+        document.getElementById('resultView').classList.add('hidden');
+        document.getElementById('surveyView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCodingCsv);
+    });
+  </script>
+</body>
+</html>
